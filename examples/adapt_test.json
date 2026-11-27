@@ -1,0 +1,26 @@
+{
+  "name": "테스트", "chapters": ["PROFILE", "경영기획", "채용"],
+  "pages": [
+    {"chapter": "경영기획", "meta": "X사 · 2020 – 2022", "title": "단계 3개와 7개, **표 9행**", "background": "개수가 바뀌어도 깨지지 않는지", "role": "자동 배치 확인",
+     "rows": [{"cols": [
+       {"type": "timeline", "title": "3단계", "title_style": "blue", "items": [{"title": "진단", "when": "2020", "desc": "현황 분석", "tag": "방향 수립"}, {"title": "설계", "when": "2021", "desc": "제도 설계와 시뮬레이션을 진행하고 경영진 보고까지 마무리", "tag": "개편안"}, {"title": "실행", "when": "2022", "desc": "전사 적용", "tag": "정착"}]},
+       {"type": "timeline", "title": "7단계", "title_style": "dark", "items": [{"title": "1", "desc": "a", "tag": "t"}, {"title": "2", "desc": "b", "tag": "t"}, {"title": "3", "desc": "c", "tag": "t"}, {"title": "4", "desc": "d", "tag": "t"}, {"title": "5", "desc": "e", "tag": "t"}, {"title": "6", "desc": "f", "tag": "t"}, {"title": "7", "desc": "g", "tag": "t"}]},
+       {"type": "table", "title": "9행 표", "head": ["항목", "전", "후"], "rows": [["가","1","2"],["나","1","2"],["다","1","2"],["라","1","2"],["마","1","2"],["바","1","2"],["사","1","2"],["아","1","2"],["자","1","2"]]}
+     ]}]},
+    {"chapter": "채용", "meta": "Y사 · 2022 – 현재", "title": "막대 2개·5개, 체인 6개, **숫자판 8칸**", "background": "개수 변화", "role": "자동 배치 확인",
+     "rows": [
+       {"cols": [{"w": 0.7, "type": "barcards", "title": "2개", "items": [{"title": "지원자", "before": 120, "after": 480, "bl": "120명", "al": "480명", "delta": "+300%"}, {"title": "이탈률", "before": 30, "after": 12, "bl": "30%", "al": "12%", "delta": "−18%p", "note": "8주 정착 과정"}]},
+                 {"w": 1.3, "type": "barcards", "title": "5개", "items": [{"title": "A", "before": 10, "after": 20, "bl": "10", "al": "20", "delta": "+10"}, {"title": "B", "before": 5, "after": 3, "bl": "5", "al": "3", "delta": "−2"}, {"title": "C", "before": 100, "after": 101, "bl": "100", "al": "101", "delta": "+1"}, {"title": "D", "before": 1, "after": 9, "bl": "1", "al": "9", "delta": "+8"}, {"title": "E", "before": 50, "after": 50, "bl": "50", "al": "50", "delta": "0"}]}]},
+       {"cols": [{"type": "chevrons", "title": "6개 체인", "items": [["1단계", "a"], ["2단계", "b"], ["3단계", "c"], ["4단계", "d"], ["5단계", "e"], ["6단계", "f"]]},
+                 {"type": "kpis", "board": "8칸", "cols": 4, "items": [["1개", "a"], ["22명", "b"], ["333%", "c"], ["4,444원", "d"], ["5건", "e"], ["6점", "f"], ["7주", "g"], ["8배", "h"]]}]}
+     ]},
+    {"chapter": "채용", "meta": "Z사", "title": "스윔레인 3주체·4단계, **배분 3그룹**, 사이클 4", "background": "개수 변화", "role": "자동 배치 확인",
+     "rows": [
+       {"cols": [{"type": "swimlane", "title": "3 x 4", "actors": ["직원", "팀장", "인사팀"], "steps": [["신청", "당일"], ["검토", "2일"], ["승인", "3일"], ["반영", "월말"]],
+                  "items": [{"a": 0, "s": 0, "title": "신청"}, {"a": 1, "s": 1, "title": "검토"}, {"a": 2, "s": 2, "title": "승인"}, {"a": 2, "s": 3, "title": "급여 반영"}]},
+                 {"type": "alloc", "title": "3그룹", "source": {"name": "재원"}, "groups": [{"name": "가", "w": 1}, {"name": "나", "w": 1}, {"name": "다", "w": 1}], "outs": [{"name": "인상", "w": 2}, {"name": "보상", "w": 1}]}]},
+       {"cols": [{"type": "cycle", "title": "4개 사이클", "on": [0, 3], "items": [["1월", "목표", "설정"], ["4월", "점검", "중간"], ["7월", "점검", "중간"], ["12월", "평가", "연말"]], "result": "연 4회 운영"},
+                 {"type": "cards", "items": [{"title": "카드 2개", "lines": ["한 줄"]}, {"title": "둘째", "lines": ["한 줄", "두 줄", "세 줄"]}]}]}
+     ]}
+  ]
+}
