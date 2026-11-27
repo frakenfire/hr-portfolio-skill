@@ -27,6 +27,12 @@
 | `career` | 경력 카드 | items [{period, name, role, l1, l2}], on 강조 번호 | 고정 |
 | `banner` | 한 줄 띠 | label, text, dark(기본) 또는 light | 고정 |
 | `hub` | 목록 -> 세로 허브 | items [[이름표, 이름, 설명]], hub '세로 글씨' | 늘어남 |
+| `bsc` | BSC 전략맵 | rows [{name, goals[], metric{name, before, after, bl, al, delta}, tasks[]}] 위가 재무, heads [4개] | 늘어남 |
+| `system` | 시스템 구조도 | actor {name, lines[]}, hub '이름', top [{tool, title, lines[]}], bottom [{tool, title, lines[]}], result {title, value, sub} | 늘어남 |
+| `dmatrix` | 단계 x 점검 매트릭스 | stages [[이름, 설명]], rows [{label, kind: chips/text/score/find/fix, cells[]}], bar '흐름 띠 문구' | 늘어남 |
+| `curve` | 곡선 그래프 | series [{name, values[], dash, strong}], levels [[값, 이름]], ymax, xlabel, ylabel | 늘어남 |
+| `vtrack` | 이중 트랙(V자) | base '공통 출발', left {title, nodes[], cards[[등급, 제목, 설명]]}, right {...}, cross '교차 문구' | 늘어남 |
+| `agent` | 입력 -> 처리 -> 출력 | inputs [[이름, 설명]], agent {name, modules [[이름, 설명]]}, outputs [[이름, 설명]] | 늘어남 |
 
 ## 패널 공통
 - `title`: 패널 제목. `title_style`: `line`(기본, 밑줄) · `dark`(진한 띠) · `blue`(파란 띠)
@@ -36,19 +42,9 @@
 
 ## 높이 규칙 (자동)
 1. 도식마다 기본 높이를 계산해 행 높이를 정합니다.
-2. 남는 높이는 `늘어남` 도식(사진·생키·스윔레인·막대·2x2·계단·허브)이 있는 행이 받습니다.
+2. 남는 높이는 `늘어남` 도식이 있는 행이 받습니다.
 3. 그런 도식이 없으면 행 사이를 최대 30만큼 벌리고, 나머지는 표·목록 같은 `조금 늘어남` 행이 받습니다.
 4. 넘치면 줄여서 그리고 `warn: page N 넘침`을 출력합니다. 이때는 블록을 빼거나 나눕니다.
 
-## 페이지 짜는 법 (실제 포트폴리오에서 쓴 조합)
-| 경험 | 조합 예 (examples/sample.json) |
-|---|---|
-| 경력 한눈에 | career → table(●◐–) + table(경험·범위) |
-| 조직 통합·체계 개편 | hub + timeline / chevrons + kpis(board) |
-| 보상 재원·예산 | alloc + compare / cycle(result) + stats |
-| 평가제도 | chevrons + cards (stack) + quad / stats + list |
-| 승진·등급 | compare + stairs / process + stats |
-| 조직개편 | org + org / chevrons + list / cards(phase) |
-| 노무·절차 | swimlane / checks + stats |
-| 효율화·전후 성과 | barcards / table + list |
-| 자동화·시스템 | image(stack) + chevrons + compare |
+## 페이지 짜는 법
+경험 유형별 도식 조합은 `planning.md` 3장을 봅니다. 실제 예는 `examples/sample.json`(15쪽).

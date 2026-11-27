@@ -479,6 +479,11 @@ def d_stats(s, x, y, w, h, d):
         xx, yy = x + c * (cw + g), y + r * (rh + g)
         s.rect(xx, yy, cw, rh, '#fff', ACC, 1.4, 8)
         vs = min(26, rh * 0.42)
+        if cw < 230 and rh >= 70:  # 좁은 상자는 위 이름, 아래 값
+            s.text(xx + 12, yy + 22, a, 10.6, 800, INK, maxw=cw - 20)
+            s.text(xx + 12, yy + 37, b, 9, 600, BODY, maxw=cw - 20)
+            s.text(xx + cw - 12, yy + rh - 12, v, min(vs, 22), 800, ACC, 'end', maxw=cw - 20)
+            continue
         s.text(xx + cw - 14, yy + rh / 2 + vs * 0.36, v, vs, 800, ACC, 'end', maxw=cw * 0.5)
         s.text(xx + 14, yy + rh / 2 - 4, a, 11, 800, INK, maxw=cw * 0.48)
         s.text(xx + 14, yy + rh / 2 + 14, b, 9.2, 600, BODY, maxw=cw * 0.48)
@@ -655,6 +660,307 @@ def d_hub(s, x, y, w, h, d):
         s.text(hx + hw / 2, y0 + k * step + 4, ch, 13, 800, '#fff', 'middle')
 
 
+RED, ORG = '#c2410c', '#e0912f'
+
+
+def d_bsc(s, x, y, w, h, d):
+    """BSC 전략맵: rows [{name, goals[], metric{name, before, after, bl, al, delta}, tasks[]}] 위가 재무, heads [4개]"""
+    rows = d['rows']
+    n = len(rows)
+    hd = d.get('heads', ['관점', '전략 체계도', '성과 지표 · 개선 전 → 후', '전략 목표 · 실행 과제'])
+    c0, c1, c2 = 70, w * 0.34, w * 0.27
+    c3 = w - c0 - c1 - c2 - 18
+    xs = [x, x + c0 + 6, x + c0 + c1 + 12, x + c0 + c1 + c2 + 18]
+    ws = [c0, c1, c2, c3]
+    for k in range(4):
+        s.rect(xs[k], y, ws[k], 26, INK)
+        s.text(xs[k] + ws[k] / 2, y + 17, hd[k], 10, 700, '#fff', 'middle', maxw=ws[k] - 8)
+    top = y + 32
+    rh = (y + h - top - 6 * (n - 1)) / n
+    centers = []
+    for k, r in enumerate(rows):
+        yy = top + k * (rh + 6)
+        s.rect(xs[0], yy, c0, rh, SOFT)
+        vcenter_lines(s, xs[0] + c0 / 2, yy + rh / 2, r['name'], c0 - 10, 11, 800, ACC)
+        s.rect(xs[1], yy, c1, rh, TINT)
+        gs = r.get('goals', [])
+        gw = min(150, (c1 - 30) / max(len(gs), 1) - 10)
+        bh = min(30, rh * 0.42)
+        row_c = []
+        for j, g in enumerate(gs):
+            gx = xs[1] + c1 / 2 + (j - (len(gs) - 1) / 2) * (gw + 16)
+            hl = k == 0
+            s.rect(gx - gw / 2, yy + rh / 2 - bh / 2, gw, bh, '#fff' if not hl else '#fff', ACC if hl else INK, 1.4 if hl else 1)
+            s.text(gx, yy + rh / 2 + 4, g, 10.4, 800, ACC if hl else INK, 'middle', maxw=gw - 8)
+            row_c.append((gx, yy + rh / 2 - bh / 2, yy + rh / 2 + bh / 2))
+        centers.append(row_c)
+        m = r.get('metric')
+        if m:
+            s.rect(xs[2], yy, c2, rh, '#fff', '#e3e6ea')
+            s.text(xs[2] + 10, yy + 18, m['name'], 10.4, 800, INK, maxw=c2 * 0.6)
+            s.text(xs[2] + c2 - 10, yy + 19, m.get('delta', ''), 12.5, 800, ACC, 'end')
+            mx = max(m['before'], m['after']) or 1
+            bw = c2 - 80
+            for j, (v, lab, col) in enumerate([(m['before'], m.get('bl', ''), '#c9cdd4'), (m['after'], m.get('al', ''), ACC)]):
+                by = yy + rh * (0.52 if j == 0 else 0.76)
+                s.text(xs[2] + 10, by + 4, '전' if j == 0 else '후', 9, 700, GR)
+                L = max(8, bw * v / mx)
+                s.rect(xs[2] + 26, by - 6, L, 11, col)
+                s.text(xs[2] + 32 + L, by + 4, lab, 9.4, 800, ACC if j else GR)
+        ts = r.get('tasks', [])
+        if ts:
+            s.rect(xs[3], yy, c3, rh, '#fff', '#e3e6ea')
+            s.rect(xs[3], yy, c3, 22, PALE)
+            s.text(xs[3] + 10, yy + 15, ts[0], 10, 800, ACC, maxw=c3 - 16)
+            for j, t in enumerate(ts[1:]):
+                s.text(xs[3] + 12, yy + 38 + j * 16, '· ' + t, 9.4, 600, INK, maxw=c3 - 20)
+    for k in range(n - 1):  # 아래 행 -> 위 행 화살표
+        for (gx, gt, gb) in centers[k + 1]:
+            tx = centers[k][0][0] if len(centers[k]) == 1 else min(centers[k], key=lambda c: abs(c[0] - gx))[0]
+            s.arrow(gx, gt, tx, centers[k][0][2] + 2, A2, 1.4)
+    if d.get('footer'):
+        pass
+
+
+def d_system(s, x, y, w, h, d):
+    """시스템 구조도: actor {name, lines[]}, hub '이름', top [{tool, title, lines[]}], bottom [{tool, title, lines[]}], result {title, value, sub}"""
+    rh0 = min(h * 0.44, 210)
+    y, h = y + (h - (2 * rh0 + 70)) / 2, 2 * rh0 + 70
+    aw = w * 0.24
+    s.rect(x, y + 10, aw - 16, h * 0.42, PALE, rx=10)
+    s.text(x + 14, y + 34, d['actor']['name'], 11, 800, ACC)
+    for j, l in enumerate(d['actor'].get('lines', [])):
+        s.text(x + 14, y + 56 + j * 18, '- ' + l, 9.6, 600, INK, maxw=aw - 40)
+    hy = y + h * 0.56
+    s.rect(x + aw * 0.2, hy, aw * 0.6, 26, ACC)
+    s.text(x + aw / 2, hy + 17, d.get('hub', '시스템'), 10.4, 800, '#fff', 'middle', maxw=aw * 0.6 - 10)
+    mx0 = x + aw + 10
+    mw = x + w - mx0
+    mid = y + h * 0.5
+    s.line(x + aw * 0.8, hy + 13, mx0 - 10, hy + 13, '#5d6672', 1.2)
+    s.line(mx0 - 10, y + h * 0.42, mx0 - 10, y + h * 0.62, '#5d6672', 1.2)
+
+    def row(items, ry, rh, res=None):
+        n = len(items) + (1 if res else 0)
+        g = 14
+        cw = (mw - g * (n - 1)) / n
+        for j, it in enumerate(items):
+            cx = mx0 + j * (cw + g)
+            s.rect(cx, ry, cw, 24, ACC, rx=12)
+            s.text(cx + cw / 2, ry + 16, it.get('tool', ''), 10, 800, '#fff', 'middle', maxw=cw - 16)
+            s.rect(cx, ry + 30, cw, rh - 30, TINT, rx=6)
+            s.text(cx + 12, ry + 52, it['title'], 11, 800, INK, maxw=cw - 20)
+            for k2, l in enumerate(it.get('lines', [])):
+                s.text(cx + 12, ry + 72 + k2 * 17, '- ' + l, 9.4, 600, BODY, maxw=cw - 20)
+            s.line(cx + cw / 2, ry + rh, cx + cw / 2, mid, '#5d6672', 1) if ry < mid else s.line(cx + cw / 2, ry, cx + cw / 2, mid, '#5d6672', 1)
+        if res:
+            cx = mx0 + len(items) * (cw + g)
+            s.rect(cx, ry, cw, 24, INK, rx=12)
+            s.text(cx + cw / 2, ry + 16, res.get('tag', '성과'), 10, 800, '#fff', 'middle')
+            s.rect(cx, ry + 30, cw, rh - 30, '#fff', ACC, 1.6, 6)
+            s.text(cx + 12, ry + 52, res['title'], 11, 800, INK, maxw=cw - 20)
+            s.text(cx + 12, ry + rh - 18, res['value'], min(30, (rh - 60) * 0.6), 800, ACC, maxw=cw * 0.6)
+            s.text(cx + cw - 12, ry + rh - 20, res.get('sub', ''), 9.4, 700, ACC, 'end', maxw=cw * 0.38)
+            s.line(cx + cw / 2, ry, cx + cw / 2, mid, '#5d6672', 1)
+    rh = h * 0.44
+    row(d['top'], y, rh)
+    row(d['bottom'], y + h - rh, rh, d.get('result'))
+    s.line(mx0 - 10, mid, x + w - 10, mid, '#5d6672', 1)
+
+
+def d_dmatrix(s, x, y, w, h, d):
+    """단계 x 점검 매트릭스: stages [[이름, 설명]], rows [{label, kind: chips|text|score|find|fix, cells[]}], bar '흐름 띠 문구'"""
+    st, rows = d['stages'], d['rows']
+    lw = 80
+    n = len(st)
+    cw = (w - lw) / n
+    hh = 40
+    for j, (a, b) in enumerate(st):
+        xx = x + lw + j * cw
+        last = j == n - 1
+        pts = [(xx, y), (xx + cw - 10, y), (xx + cw, y + hh / 2), (xx + cw - 10, y + hh), (xx, y + hh), (xx + (10 if j else 0), y + hh / 2)]
+        s.poly(pts, ACC if last else SOFT)
+        s.text(xx + cw / 2, y + 17, a, 11, 800, '#fff' if last else INK, 'middle', maxw=cw - 20)
+        s.text(xx + cw / 2, y + 31, b, 8.8, 600, '#dbe4f5' if last else BODY, 'middle', maxw=cw - 20)
+    yy = y + hh + 8
+    if d.get('bar'):
+        s.rect(x, yy, lw - 4, 22, TINT)
+        s.text(x + lw / 2 - 2, yy + 15, '전체 흐름', 9.6, 800, INK, 'middle')
+        s.poly([(x + lw, yy), (x + w - 14, yy), (x + w, yy + 11), (x + w - 14, yy + 22), (x + lw, yy + 22)], INK)
+        s.text(x + lw + (w - lw) / 2, yy + 15, d['bar'], 9.8, 800, '#fff', 'middle')
+        yy += 30
+    wt = {'chips': 1.0, 'text': 0.8, 'score': 0.9, 'find': 0.9, 'fix': 1.1}
+    tot = sum(wt.get(r['kind'], 1) for r in rows)
+    avail = y + h - yy - 6 * (len(rows) - 1)
+    for r in rows:
+        rh = avail * wt.get(r['kind'], 1) / tot
+        s.rect(x, yy, lw - 4, rh, TINT)
+        vcenter_lines(s, x + lw / 2 - 2, yy + rh / 2, r['label'], lw - 12, 9.8, 800, INK)
+        for j, c in enumerate(r['cells']):
+            cx = x + lw + j * cw + 3
+            cwi = cw - 6
+            k = r['kind']
+            if k == 'chips':
+                s.rect(cx, yy, cwi, rh, '#fff', ACC, 1.2)
+                items = c if isinstance(c, list) else [c]
+                ch = min(20, (rh - 8) / len(items) - 4)
+                for q, t in enumerate(items):
+                    cy = yy + 6 + q * (ch + 4)
+                    s.rect(cx + 8, cy, cwi - 16, ch, PALE, rx=ch / 2)
+                    s.text(cx + cwi / 2, cy + ch / 2 + 3.5, t, 9, 800, ACC, 'middle', maxw=cwi - 24)
+            elif k == 'text':
+                s.rect(cx, yy, cwi, rh, '#fff', '#e3e6ea')
+                vcenter_lines(s, cx + cwi / 2, yy + rh / 2, c, cwi - 12, 9.6, 700, INK)
+            elif k == 'score':
+                s.rect(cx, yy, cwi, rh, '#fff', '#e3e6ea')
+                if isinstance(c, (int, float)):
+                    col = ACC if c >= 70 else ORG if c >= 60 else RED
+                    s.text(cx + cwi / 2, yy + rh / 2, str(c), 14, 800, col, 'middle')
+                    s.rect(cx + 12, yy + rh / 2 + 8, cwi - 24, 5, '#e3e6ea')
+                    s.rect(cx + 12, yy + rh / 2 + 8, (cwi - 24) * min(c, 100) / 100, 5, col)
+                else:
+                    s.text(cx + cwi / 2, yy + rh / 2 + 4, c, 9, 600, GR, 'middle', maxw=cwi - 10)
+            elif k == 'find':
+                s.rect(cx, yy, cwi, rh, '#fff', '#e3e6ea')
+                s.text(cx + cwi / 2, yy + rh / 2 - 6, '발견', 8.8, 600, GR, 'middle')
+                s.text(cx + cwi / 2, yy + rh / 2 + 10, c, 9.6, 800, RED, 'middle', maxw=cwi - 10)
+            elif k == 'fix':
+                s.rect(cx, yy, cwi, rh, PALE)
+                s.text(cx + cwi / 2, yy + 18, '보완', 9, 800, ACC, 'middle')
+                vcenter_lines(s, cx + cwi / 2, yy + rh / 2 + 8, c, cwi - 14, 9.8, 800, INK)
+        yy += rh + 6
+
+
+def d_curve(s, x, y, w, h, d):
+    """곡선 그래프: series [{name, values[], dash, strong}], levels [[값, 이름]], ymax, xlabel, ylabel"""
+    px, py = x + 34, y + 6
+    pw, ph = w * 0.72 - 34, h - 30
+    s.arrow(px, py + ph, px + pw + 10, py + ph, INK, 1.2)
+    s.arrow(px, py + ph, px, py - 2, INK, 1.2)
+    ymax = d.get('ymax') or max(max(sr['values']) for sr in d['series'])
+    Y = lambda v: py + ph - ph * v / ymax
+    for v, lab in d.get('levels', []):
+        s.line(px, Y(v), px + pw, Y(v), '#c9cdd4', 1, '4 3')
+        s.text(px + 6, Y(v) - 4, lab, 9.2, 600, GR)
+    if d.get('xlabel'):
+        s.text(px + pw, py + ph + 18, d['xlabel'], 9.2, 600, GR, 'end')
+    if d.get('ylabel'):
+        s.add('<text x="%.1f" y="%.1f" font-size="9.2" font-weight="600" fill="%s" text-anchor="middle" transform="rotate(-90 %.1f %.1f)">%s</text>'
+              % (x + 12, py + ph / 2, GR, x + 12, py + ph / 2, esc(d['ylabel'])))
+    cols = [ACC, '#5b7fc7', '#8a93a0']
+    for k, sr in enumerate(d['series']):
+        vs = sr['values']
+        pts = [(px + pw * i / (len(vs) - 1), Y(v)) for i, v in enumerate(vs)]
+        path = 'M%.1f %.1f' % pts[0]
+        for i in range(1, len(pts)):  # 부드러운 곡선(catmull-rom)
+            p0 = pts[max(i - 2, 0)]
+            p1, p2 = pts[i - 1], pts[i]
+            p3 = pts[min(i + 1, len(pts) - 1)]
+            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+            path += ' C%.1f %.1f %.1f %.1f %.1f %.1f' % (c1 + c2 + p2)
+        col = cols[min(k, 2)]
+        s.add('<path d="%s" fill="none" stroke="%s" stroke-width="%s"%s/>' % (path, col, 2.6 if k == 0 else 2, ' stroke-dasharray="6 4"' if sr.get('dash') else ''))
+        s.text(pts[-1][0] + 8, pts[-1][1] + 4, sr['name'], 10, 800, col, maxw=x + w - pts[-1][0] - 10)
+
+
+def d_vtrack(s, x, y, w, h, d):
+    """이중 트랙(V자): base '공통 출발', left {title, nodes[], cards[[등급, 제목, 설명]]}, right {...}, cross '교차 문구'"""
+    L, R = d['left'], d['right']
+    cw = w * 0.3 if (L.get('cards') or R.get('cards')) else 0
+    vx0, vw = x + cw + 10, w - 2 * cw - 20
+
+    def card(side, cx, col):
+        if not side.get('cards'):
+            return
+        s.rect(cx, y, cw, 26, INK)
+        s.text(cx + 12, y + 17, side['title'], 10.6, 800, '#fff', maxw=cw - 20)
+        n = len(side['cards'])
+        rh = (h - 30) / n
+        for k, (g, t, sub) in enumerate(side['cards']):
+            yy = y + 30 + k * rh
+            s.rect(cx, yy, cw, rh - 4, TINT if k % 2 else '#fff', '#e3e6ea')
+            s.text(cx + 36, yy + rh / 2 + 5, g, 15, 800, ACC, 'middle', maxw=60)
+            s.text(cx + 76, yy + rh / 2 - 4, t, 11.5, 800, INK, maxw=cw - 86)
+            s.text(cx + 76, yy + rh / 2 + 15, sub, 10, 600, BODY, maxw=cw - 86)
+    card(L, x, ACC)
+    card(R, x + w - cw, ACC)
+    cx = vx0 + vw / 2
+    by = y + h - 40
+    s.rect(cx - 64, by, 128, 28, INK)
+    s.text(cx, by + 18, d.get('base', '공통 기본'), 10.4, 800, '#fff', 'middle', maxw=120)
+    for side, sg in ((L, -1), (R, 1)):
+        nd = side['nodes']
+        n = len(nd)
+        tops = []
+        for k, lab in enumerate(nd):
+            t = (k + 1) / n
+            nx = cx + sg * vw * 0.44 * t
+            ny = by - 14 - (by - 14 - y - 22) * t
+            tops.append((nx, ny, lab))
+        prev = (cx, by - 6)
+        for nx, ny, lab in tops:
+            s.line(prev[0], prev[1], nx, ny, ACC, 2)
+            prev = (nx, ny)
+        for nx, ny, lab in tops:
+            s.circle(nx, ny, 12, '#fff', ACC, 2)
+            s.text(nx, ny + 4, lab, 9.4, 800, ACC, 'middle')
+        hx = min(max(cx + sg * vw * 0.40, vx0 + 40), vx0 + vw - 40)
+        s.text(hx, y + 6, side.get('head', side['title']), 9.6, 800, INK, 'middle', maxw=vw * 0.4)
+    if d.get('cross'):
+        s.text(cx, y + h * 0.38, d['cross'], 9.4, 800, INK, 'middle', maxw=vw * 0.6)
+        s.add('<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="1.4" stroke-dasharray="4 3"/>'
+              % (cx - vw * 0.2, y + h * 0.5, cx, y + h * 0.4, cx + vw * 0.2, y + h * 0.5, INK))
+
+
+def d_agent(s, x, y, w, h, d):
+    """입력 -> 처리 -> 출력: inputs [[이름, 설명]], agent {name, modules [[이름, 설명]]}, outputs [[이름, 설명]]"""
+    cw = w * 0.27
+    ax, aw = x + cw + 50, w - 2 * cw - 100
+
+    def col(items, cx, side):
+        n = len(items)
+        g = 12
+        rh = min(72, (h - g * (n - 1)) / n)
+        tot = n * rh + (n - 1) * g
+        y0 = y + (h - tot) / 2
+        mids = []
+        for k, (a, b) in enumerate(items):
+            yy = y0 + k * (rh + g)
+            s.rect(cx, yy, cw, rh, TINT if side == 'in' else '#fff', None if side == 'in' else '#dde1e8', 1, 4)
+            s.text(cx + 14, yy + rh / 2 - 3, a, 11, 800, INK, maxw=cw - 24)
+            s.text(cx + 14, yy + rh / 2 + 13, b, 9.2, 600, BODY, maxw=cw - 24)
+            mids.append(yy + rh / 2)
+        return mids
+    im = col(d['inputs'], x, 'in')
+    om = col(d['outputs'], x + w - cw, 'out')
+    bx = x + cw + 25
+    for m in im:
+        s.circle(x + cw, m, 3, INK)
+        s.line(x + cw, m, bx, m, INK, 1)
+    s.line(bx, im[0], bx, im[-1], INK, 1)
+    a = d['agent']
+    mods = a.get('modules', [])
+    mh = min(70, (h * 0.8 - 50) / max(len(mods), 1) - 8)
+    ah = min(h, 52 + len(mods) * (mh + 8))
+    ay = y + (h - ah) / 2
+    s.arrow(bx, ay + ah / 2, ax - 2, ay + ah / 2, ACC, 1.6)
+    s.rect(ax, ay, aw, ah, '#fff', ACC, 2, 10)
+    s.rect(ax, ay, aw, 32, ACC, rx=10)
+    s.rect(ax, ay + 20, aw, 12, ACC)
+    s.text(ax + aw / 2, ay + 21, a['name'], 11.5, 800, '#fff', 'middle', maxw=aw - 16)
+    for k, (n1, n2) in enumerate(mods):
+        my = ay + 44 + k * (mh + 8)
+        s.rect(ax + 14, my, aw - 28, mh, INK, rx=4)
+        s.text(ax + 26, my + mh / 2 - 3, n1, 10.6, 800, A2, maxw=aw - 50)
+        s.text(ax + 26, my + mh / 2 + 14, n2, 9.6, 600, '#fff', maxw=aw - 50)
+    ox = x + w - cw - 25
+    s.arrow(ax + aw, ay + ah / 2, ox, ay + ah / 2, ACC, 1.6)
+    s.line(ox, om[0], ox, om[-1], INK, 1)
+    for m in om:
+        s.arrow(ox, m, x + w - cw - 2, m, INK, 1)
+
+
 DRAW = {k[2:]: v for k, v in globals().items() if k.startswith('d_')}
 
 
@@ -697,7 +1003,7 @@ NAT = {
     'org': lambda w, d: 150 + max(len(c.get('items', [])) for c in d['children']) * 18,
     'swimlane': lambda w, d: 34 + _n(d, 'actors') * 44,
     'list': lambda w, d: _n(d, 'rows') * 32,
-    'stats': lambda w, d: math.ceil(_n(d, 'items') / d.get('cols', 1)) * 74,
+    'stats': lambda w, d: math.ceil(_n(d, 'items') / d.get('cols', 1)) * 80,
     'image': lambda w, d: 130,
     'alloc': lambda w, d: 250,
     'quad': lambda w, d: 220,
@@ -706,8 +1012,14 @@ NAT = {
     'career': lambda w, d: 150,
     'banner': lambda w, d: 34,
     'hub': lambda w, d: _n(d, 'items') * 52,
+    'bsc': lambda w, d: 32 + _n(d, 'rows') * 96,
+    'system': lambda w, d: 330,
+    'dmatrix': lambda w, d: 48 + (30 if d.get('bar') else 0) + _n(d, 'rows') * 64,
+    'curve': lambda w, d: 170,
+    'vtrack': lambda w, d: 230,
+    'agent': lambda w, d: max(_n(d, 'inputs'), _n(d, 'outputs'), len(d['agent'].get('modules', [])) + 2) * 58,
 }
-FLEX = {'image', 'alloc', 'swimlane', 'barcards', 'quad', 'stairs', 'hub'}
+FLEX = {'image', 'alloc', 'swimlane', 'barcards', 'quad', 'stairs', 'hub', 'bsc', 'system', 'dmatrix', 'curve', 'vtrack', 'agent'}
 STRETCH = {'table', 'compare', 'list', 'checks', 'cards', 'stats', 'kpis', 'vbars', 'timeline'}
 
 
