@@ -50,7 +50,7 @@
 4. 넘치면 줄여서 그리고 `warn: page N 넘침`을 출력합니다. 이때는 블록을 빼거나 나눕니다.
 
 ## 페이지 짜는 법
-경험 유형별 도식 조합은 `planning.md` 3장을 봅니다. 실제 예는 `examples/sample.json`(15쪽).
+경험 유형별 도식 조합은 `planning.md` 3장을 봅니다. 실제 예는 `examples/sample.json`(본문 15쪽, 빌드 경고 0건).
 
 ## 직접 그리기 (`raw`, 페이지 `svg`)
 - 패널: `{"type": "raw", "title": "...", "vw": 600, "vh": 300, "svg": "<rect .../><text ...>...</text>"}`

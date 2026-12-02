@@ -8,6 +8,12 @@ rows/cols 격자로 패널을 배치하고, 패널마다 도식(type)을 하나 
 """
 import html, json, math, os, re, sys
 
+for _s in (sys.stdout, sys.stderr):  # 윈도 파이프에서도 한글이 깨지지 않게
+    try:
+        _s.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
 ACC, A2, INK, GR, BODY = '#1e40af', '#9bb6df', '#16202c', '#8a93a0', '#48515e'
 SOFT, TINT, LINE, PALE = '#dfe7f5', '#f6f8fb', '#c9cdd4', '#e9eef6'
 W, H = 1044, 570

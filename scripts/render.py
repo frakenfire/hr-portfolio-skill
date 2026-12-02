@@ -15,6 +15,12 @@ HTML 포트폴리오 → PDF → 검수용 PNG.
 """
 import os, sys, shutil, tempfile, subprocess, argparse
 
+for _s in (sys.stdout, sys.stderr):  # 윈도 파이프에서도 한글이 깨지지 않게
+    try:
+        _s.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
 def find_chrome():
     cands = [
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",

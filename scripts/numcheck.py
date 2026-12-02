@@ -8,6 +8,12 @@
 """
 import re, sys
 
+for _s in (sys.stdout, sys.stderr):  # 윈도 파이프에서도 한글이 깨지지 않게
+    try:
+        _s.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
 UNIT = r'(?:%p|%|억 원|만 원|억|만|명|개|건|점|주|년|배|시간|일|원|팀|곳)'
 NUM = re.compile(r'\d[\d,.]*\s?' + UNIT)
 

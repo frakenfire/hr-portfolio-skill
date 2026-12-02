@@ -13,6 +13,12 @@
 """
 import sys
 
+for _s in (sys.stdout, sys.stderr):  # 윈도 파이프에서도 한글이 깨지지 않게
+    try:
+        _s.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
 import fitz  # pymupdf
 
 
