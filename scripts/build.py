@@ -736,10 +736,11 @@ def d_bsc(s, x, y, w, h, d):
 
 def d_system(s, x, y, w, h, d):
     """시스템 구조도: actor {name, lines[]}, hub '이름', top [{tool, title, lines[]}], bottom [{tool, title, lines[]}], result {title, value, sub}"""
-    rh0 = min(h * 0.44, 210)
+    ml = max([len(i.get('lines', [])) for i in d['top'] + d['bottom']] + [2])
+    rh0 = min(h * 0.44, 96 + ml * 17)
     y, h = y + (h - (2 * rh0 + 70)) / 2, 2 * rh0 + 70
     aw = w * 0.24
-    s.rect(x, y + 10, aw - 16, h - 10, PALE, rx=10)
+    s.rect(x, y + 10, aw - 16, min(h * 0.46, 44 + len(d['actor'].get('lines', [])) * 18), PALE, rx=10)
     s.text(x + 14, y + 34, d['actor']['name'], 11, 800, ACC)
     for j, l in enumerate(d['actor'].get('lines', [])):
         s.text(x + 14, y + 56 + j * 18, '- ' + l, 9.6, 600, INK, maxw=aw - 40)
@@ -780,6 +781,12 @@ def d_system(s, x, y, w, h, d):
     s.line(mx0 - 10, mid, x + w - 10, mid, '#5d6672', 1)
 
 
+def _dm_h(r):
+    if r['kind'] == 'chips':
+        return 14 + max(len(c) if isinstance(c, list) else 1 for c in r['cells']) * 24
+    return {'text': 40, 'score': 54, 'find': 48, 'fix': 58}.get(r['kind'], 44)
+
+
 def d_dmatrix(s, x, y, w, h, d):
     """단계 x 점검 매트릭스: stages [[이름, 설명]], rows [{label, kind: chips|text|score|find|fix, cells[]}], bar '흐름 띠 문구'"""
     st, rows = d['stages'], d['rows']
@@ -801,11 +808,10 @@ def d_dmatrix(s, x, y, w, h, d):
         s.poly([(x + lw, yy), (x + w - 14, yy), (x + w, yy + 11), (x + w - 14, yy + 22), (x + lw, yy + 22)], INK)
         s.text(x + lw + (w - lw) / 2, yy + 15, d['bar'], 9.8, 800, '#fff', 'middle')
         yy += 30
-    wt = {'chips': 1.0, 'text': 0.8, 'score': 0.9, 'find': 0.9, 'fix': 1.1}
-    tot = sum(wt.get(r['kind'], 1) for r in rows)
+    tot = sum(_dm_h(r) for r in rows)
     avail = y + h - yy - 6 * (len(rows) - 1)
     for r in rows:
-        rh = avail * wt.get(r['kind'], 1) / tot
+        rh = avail * _dm_h(r) / tot
         s.rect(x, yy, lw - 4, rh, TINT)
         vcenter_lines(s, x + lw / 2 - 2, yy + rh / 2, r['label'], lw - 12, 9.8, 800, INK)
         for j, c in enumerate(r['cells']):
@@ -983,25 +989,6 @@ DRAW = {k[2:]: v for k, v in globals().items() if k.startswith('d_')}
 
 
 # ---------------------------------------------------------------- panels & pages
-def panel(s, x, y, w, h, p):
-    t = p.get('title')
-    st = p.get('title_style', 'line')
-    if t:
-        if st in ('dark', 'blue'):
-            s.rect(x, y, w if not p.get('title_w') else w * p['title_w'], 30, INK if st == 'dark' else ACC)
-            s.text(x + 14, y + 20, t, 12, 800, '#fff', maxw=w - 28)
-            if p.get('note'):
-                s.text(x + (w * p['title_w'] if p.get('title_w') else w) + 16, y + 20, p['note'], 10.6, 700, ACC)
-            y, h = y + 42, h - 42
-        else:
-            s.text(x, y + 13, t, 12.5, 800, INK, maxw=w * 0.6)
-            if p.get('note'):
-                s.text(x + w, y + 13, p['note'], 9.4, 600, GR, 'end', maxw=w * 0.4)
-            s.line(x, y + 22, x + w, y + 22, INK, 1.2)
-            y, h = y + 34, h - 34
-    DRAW[p['type']](s, x, y, w, h, p)
-
-
 def _n(d, k):
     return len(d.get(k, []))
 
@@ -1031,15 +1018,15 @@ NAT = {
     'banner': lambda w, d: 34,
     'hub': lambda w, d: _n(d, 'items') * 52,
     'bsc': lambda w, d: 32 + _n(d, 'rows') * 96,
-    'system': lambda w, d: 330,
-    'dmatrix': lambda w, d: 48 + (30 if d.get('bar') else 0) + _n(d, 'rows') * 64,
+    'system': lambda w, d: 2 * (96 + max([len(i.get('lines', [])) for i in d['top'] + d['bottom']] + [2]) * 17) + 70,
+    'dmatrix': lambda w, d: 48 + (30 if d.get('bar') else 0) + sum(_dm_h(r) + 6 for r in d['rows']),
     'curve': lambda w, d: 170,
     'vtrack': lambda w, d: 230,
     'raw': lambda w, d: w * d.get('vh', 300) / float(d.get('vw', 600)),
     'agent': lambda w, d: max(_n(d, 'inputs'), _n(d, 'outputs'), len(d['agent'].get('modules', [])) + 2) * 58,
 }
-FLEX = {'image', 'alloc', 'swimlane', 'barcards', 'quad', 'stairs', 'hub', 'bsc', 'system', 'dmatrix', 'curve', 'vtrack', 'agent'}
-STRETCH = {'table', 'compare', 'list', 'checks', 'cards', 'stats', 'kpis', 'vbars', 'timeline'}
+FLEX = {'image', 'alloc', 'swimlane', 'barcards', 'quad', 'stairs', 'hub', 'bsc', 'curve', 'vtrack', 'agent'}
+STRETCH = {'table', 'compare', 'list', 'checks', 'cards', 'stats', 'kpis', 'vbars', 'timeline', 'system', 'dmatrix'}
 
 
 def tier(p):
@@ -1057,9 +1044,12 @@ def pnat(p, w):
 
 
 def body_svg(pg, no=0):
+    """행 높이 = 각 열의 기본 높이 중 최대.
+    남는 높이는 숨기지 않는다: 늘어나도 되는 도식만 한도 안에서 키우고(FLEX 2.2배, STRETCH 1.3배),
+    행 간격은 최대 +24까지만 벌린다. 그래도 남으면 아래에 그대로 비워 두고 경고한다.
+    (블록을 억지로 키워 빈 곳을 가리는 것이 가장 흔한 실수라서 엔진이 대신 해 주지 않는다)"""
     if pg.get('svg'):  # 본문 전체를 직접 그린 페이지(1044x570 좌표)
         return '<svg viewBox="0 0 %d %d" style="width:100%%;height:auto;display:block">%s</svg>' % (W, H, pg['svg'])
-    """행 높이 = 각 열의 기본 높이 중 최대. 남는 높이는 늘어날 수 있는 도식이 있는 행에 h 비율로 나눠 줌."""
     s = Svg()
     rows = pg['rows']
     rg, cg = 18, 26
@@ -1074,51 +1064,130 @@ def body_svg(pg, no=0):
             cw = aw * c.get('w', 1) / tot_w
             stack = c.get('stack') or [c]
             nats = [pnat(p, cw) for p in stack]
-            cinfo.append((cw, stack, nats, sum(nats) + rg * (len(stack) - 1), max(tier(p) for p in stack)))
-        plan.append((r, cinfo, max(ci[3] for ci in cinfo), max(ci[4] for ci in cinfo)))
+            cn = sum(nats) + rg * (len(stack) - 1)
+            caps = {t: sum(n * (CAP[t] - 1) for n, p in zip(nats, stack) if tier(p) >= t) for t in (2, 1)}
+            cinfo.append((cw, stack, nats, cn, caps))
+        rn = max(ci[3] for ci in cinfo)
+        plan.append((r, cinfo, rn))
     need = sum(pl[2] for pl in plan) + rg * (len(plan) - 1)
     left = H - need
     hs = [pl[2] for pl in plan]
     if left < 0:
-        print('warn: page %d 내용이 %dpx 넘침 -> 줄여서 그림. 블록을 줄이세요' % (no, -left), file=sys.stderr)
+        WARN.append('내용이 %dpx 넘침 -> 줄여서 그림. 패널을 빼거나 페이지를 나누세요' % -left)
         k = (H - rg * (len(plan) - 1)) / float(sum(hs))
         hs = [v * k for v in hs]
-    else:
-        best = max(pl[3] for pl in plan)
-        if best == 2 or len(plan) == 1:
-            tg = [i for i, pl in enumerate(plan) if pl[3] == best]
-            wsum = sum(plan[i][0].get('h', 1) for i in tg)
-            for i in tg:
-                hs[i] += left * plan[i][0].get('h', 1) / wsum
-        else:  # 늘어날 도식이 없으면 행 사이를 조금(최대 30) 벌리고 나머지는 표·목록 행에
-            ge = min(30, left / (len(plan) - 1))
-            rgap += ge
-            rem = left - ge * (len(plan) - 1)
-            tg = [i for i, pl in enumerate(plan) if pl[3] == 1]
-            if tg:
-                for i in tg:
-                    hs[i] += rem / len(tg)
-            else:
-                rgap += rem / (len(plan) - 1)
-    del SQUEEZED[:]
+        left = 0
+    # 행은 '모든 열이 채울 수 있는 만큼'만 커진다. 한 열만 늘어날 수 있으면 옆 열이 비므로 키우지 않는다.
+    rcap = [max(0, min(ci[3] + ci[4][1] for ci in pl[1]) - hs[i]) for i, pl in enumerate(plan)]
+    for flex_first in (True, False):
+        while left > 1:
+            idx = [i for i, pl in enumerate(plan) if rcap[i] > 1 and (not flex_first or any(ci[4][2] for ci in pl[1]))]
+            if not idx:
+                break
+            wsum = sum(plan[i][0].get('h', 1) for i in idx)
+            give = {i: min(rcap[i], left * plan[i][0].get('h', 1) / wsum) for i in idx}
+            for i, g in give.items():
+                hs[i] += g
+                rcap[i] -= g
+            left -= sum(give.values())
+    if left > 1 and len(plan) > 1:
+        ge = min(24, left / (len(plan) - 1))
+        rgap += ge
+        left -= ge * (len(plan) - 1)
+    if left > H * 0.06:
+        WARN.append('아래 %dpx(%d%%) 빔 -> 증거(화면·표·숫자)나 패널을 더하거나 행을 다시 짜세요. 블록을 키워 채우지 마세요' % (left, left * 100 / H))
     y = 0
-    for (r, cinfo, _, _), rh in zip(plan, hs):
+    for ri, ((r, cinfo, _), rh) in enumerate(zip(plan, hs)):
         x = 0
-        for cw, stack, nats, cn, _ in cinfo:
-            extra = max(0, rh - cn) if cn <= rh else 0
+        for ci, (cw, stack, nats, cn, caps) in enumerate(cinfo):
             ratio = 1.0 if cn <= rh else rh / cn
-            tb = max(tier(p) for p in stack)
-            fl = [i for i, p in enumerate(stack) if tier(p) == tb] if tb else []
+            extra = max(0, rh - cn)
+            grow = [0.0] * len(stack)
+            for t in (2, 1):
+                room = [nats[i] * (CAP[t] - 1) - grow[i] if tier(p) >= t else 0 for i, p in enumerate(stack)]
+                tot = sum(room)
+                if tot > 0 and extra > 0:
+                    g = min(extra, tot)
+                    for i in range(len(stack)):
+                        grow[i] += g * room[i] / tot
+                    extra -= g
+            if extra > 40:
+                WARN.append('%d행 %d열 아래 %dpx 빔 (옆 열보다 짧음) -> 이 열에 패널을 쌓거나 열 비율을 바꾸세요' % (ri + 1, ci + 1, extra))
             sy = y
             for i, p in enumerate(stack):
-                ph = nats[i] * ratio + (extra / len(fl) if i in fl else 0)
+                ph = nats[i] * ratio + grow[i]
                 panel(s, x, sy, cw, ph, p)
                 sy += ph + rg
             x += cw + cg
         y += rh + rgap
-    if SQUEEZED:
-        print('warn: page %d 칸이 좁아 글자가 눌림 %d곳: %s' % (no, len(SQUEEZED), ' / '.join(SQUEEZED[:4])), file=sys.stderr)
     return '<svg viewBox="0 0 %d %d" style="width:100%%;height:auto;display:block">%s</svg>' % (W, H, ''.join(s.o))
+
+
+CAP = {2: 2.2, 1: 1.3}
+GRAPHIC = {'barcards', 'stairs', 'curve', 'alloc', 'image', 'raw', 'quad', 'swimlane'}  # 빈 공간이 그래프의 일부인 도식
+WARN = []
+_RECT = re.compile(r'<rect x="([\d.\-]+)" y="([\d.\-]+)" width="([\d.]+)" height="([\d.]+)" rx="[^"]*" fill="([^"]+)"([^>]*)/>')
+_TEXT = re.compile(r'<text x="([\d.\-]+)" y="([\d.\-]+)" [^>]*font-size="([\d.]+)"')
+_BAR = {ACC, '#c9cdd4', '#5b7fc7', A2, INK, 'none'}
+
+
+def inflated(frag):
+    """상자 안 글자 사이에 큰 빈 줄이 있으면 '내용보다 크게 늘어난 블록'."""
+    rects = [(float(a), float(b), float(c), float(d), f, rest) for a, b, c, d, f, rest in _RECT.findall(frag)]
+    texts = [(float(a), float(b), float(c)) for a, b, c in _TEXT.findall(frag)]
+    bad = 0
+    for x, y, w, h, fill, rest in rects:
+        if h < 80 or w < 60 or 'dasharray' in rest or (fill in _BAR and 'stroke' not in rest):
+            continue
+        ins = sorted((ty - sz, ty + 3) for tx, ty, sz in texts if x <= tx <= x + w and y <= ty <= y + h + 2)
+        if not ins:
+            continue
+        edges, gaps = y + 4, []
+        for a, b in ins:
+            gaps.append(a - edges)
+            edges = max(edges, b)
+        gaps.append(y + h - 4 - edges)
+        if max(gaps) > max(70, 0.45 * h):
+            bad += 1
+    return bad
+
+
+def panel(s, x, y, w, h, p):
+    start = len(s.o)
+    t = p.get('title')
+    st = p.get('title_style', 'line')
+    if t:
+        if st in ('dark', 'blue'):
+            s.rect(x, y, w if not p.get('title_w') else w * p['title_w'], 30, INK if st == 'dark' else ACC)
+            s.text(x + 14, y + 20, t, 12, 800, '#fff', maxw=w - 28)
+            if p.get('note'):
+                s.text(x + (w * p['title_w'] if p.get('title_w') else w) + 16, y + 20, p['note'], 10.6, 700, ACC)
+            y, h = y + 42, h - 42
+        else:
+            s.text(x, y + 13, t, 12.5, 800, INK, maxw=w * 0.6)
+            if p.get('note'):
+                s.text(x + w, y + 13, p['note'], 9.4, 600, GR, 'end', maxw=w * 0.4)
+            s.line(x, y + 22, x + w, y + 22, INK, 1.2)
+            y, h = y + 34, h - 34
+    DRAW[p['type']](s, x, y, w, h, p)
+    n = 0 if p['type'] in GRAPHIC else inflated(''.join(s.o[start:]))
+    if n:
+        WARN.append('블록이 내용보다 크게 늘어남 %d곳 [%s] -> 내용을 더하거나 그 칸을 줄이고 다른 패널을 두세요' % (n, p.get('title') or p['type']))
+
+
+def page_body(pg, no):
+    del WARN[:]
+    del SQUEEZED[:]
+    out = body_svg(pg, no)
+    if SQUEEZED:
+        WARN.append('칸이 좁아 글자가 눌림 %d곳: %s -> 문구를 줄이거나 그 도식에 더 넓은 칸을 주세요' % (len(SQUEEZED), ' / '.join(SQUEEZED[:3])))
+    for w in WARN:
+        print('warn: page %d %s' % (no, w), file=sys.stderr)
+    REPORT.extend((no, w) for w in WARN)
+    return out
+
+
+REPORT = []
 
 
 def rich(t):
@@ -1148,7 +1217,7 @@ def page(pg, deck, no):
             '<div class="v8-body" style="grid-template-columns:1fr"><div class="v8-col">%s</div></div>'
             '<div class="v6-ft"><span></span><span class="no">%d</span></div></section>'
             % (tabs, num, html.escape(pg['chapter']), html.escape(pg.get('meta', '')).replace(' · ', '&nbsp;·&nbsp;'), rich(pg['title']),
-               html.escape(pg.get('background', '')), html.escape(pg.get('role', '')), body_svg(pg, no), no))
+               html.escape(pg.get('background', '')), html.escape(pg.get('role', '')), page_body(pg, no), no))
 
 
 def build(deck):
@@ -1161,3 +1230,4 @@ if __name__ == '__main__':
     deck = json.load(open(sys.argv[1], encoding='utf-8'))
     open(sys.argv[2], 'w', encoding='utf-8').write(build(deck))
     print('HTML:', sys.argv[2], '(%d pages)' % len(deck['pages']))
+    print('레이아웃 경고 %d건 (0건이 될 때까지 고치기)' % len(REPORT))
