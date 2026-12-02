@@ -1,66 +1,63 @@
 # HR Portfolio Skill
 
-이직 준비하면서 Claude와 함께 만든 **24쪽 HR 포트폴리오의 디자인을 도식 단위로 쪼개 데이터로 그리게** 만든 Claude Code 스킬입니다.
-내 경력과 성과를 넣으면 단계 수, 표 행 수, 전후 숫자, 조직 구성에 맞춰 도식이 그려진 PDF가 나옵니다.
+이직 준비하면서 Claude와 함께 만든 24쪽 HR 포트폴리오를 바탕으로, **컨설팅 덱 수준의 포트폴리오를 설계하는 방법**을 담은 Claude Code 스킬입니다.
+도식을 골라 끼우는 템플릿이 아니라, 페이지마다 주장 하나를 정하고 내용의 모양에 맞게 빈틈없이 배치하도록 판단 기준과 도구를 줍니다.
 
 ![미리보기](docs/preview.png)
 
-> 화면의 인물·회사·숫자는 모두 가상입니다. 예시 전체: [`examples/sample.pdf`](examples/sample.pdf) · 원본 24쪽 디자인: [`template/portfolio_template.pdf`](template/portfolio_template.pdf)
+> 화면의 인물·회사·숫자는 모두 가상입니다. 예시: [`examples/sample.pdf`](examples/sample.pdf) · 원본 디자인 24쪽: [`docs/ref/`](docs/ref)
 
-## 내용에 따라 도식이 바뀝니다
-단계 3개면 박스 3개, 7개면 7개. 표가 9행이면 9행. 막대 길이는 숫자 비율대로. 스윔레인·배분 흐름도 주체와 그룹 수대로 그려집니다.
+## 어떻게 일하나
+1. **내용에서 출발**: 회사·기간·규모, 프로젝트마다 문제·판단·한 일·전후 숫자·증빙 화면을 먼저 받습니다.
+2. **기획과 검토**: 페이지마다 주장, 증거, 5초 안에 보일 것을 정하고 ASCII 와이어프레임으로 배치를 먼저 보여 줍니다. 다른 사람 포트폴리오에 그대로 붙여도 될 만큼 일반적인 배치면 다시 짭니다.
+3. **제작**: 페이지 머리와 격자는 스크립트가 맞추고, 본문은 내용의 모양(단계, 전후, 배분, 구조, 경로)에 맞게 그립니다. 자주 쓰는 모양은 헬퍼 28종이 있고, 맞지 않으면 SVG로 직접 그립니다.
+4. **측정과 자기 비평**: 렌더한 PDF를 `qa.py`가 페이지마다 재서 아래 빔, 행 사이 뜸, 짧은 열, 휑함을 표시합니다. `build.py`는 칸이 좁아 글자가 눌린 곳을 경고합니다. 마지막엔 PNG를 직접 보고 없어도 되는 것 하나를 뺍니다.
+5. **마무리**: AI 말투를 걷어내는 문구 점검, 이력서·채용 사이트와 숫자 대조.
 
-![개수 변화 시험](docs/adapt.png)
-
-## 도식 28종
-| 묶음 | 도식 |
+## 들어 있는 것
+| 파일 | 내용 |
 |---|---|
-| 구조 | `hub` 기관 목록+허브 · `org` 조직도 · `system` 시스템 구조도 · `agent` 입력→AI 에이전트→출력 · `bsc` BSC 전략맵 |
-| 과정 | `timeline` 단계 타임라인 · `chevrons` 화살표 체인 · `process` 가로 단계 · `cycle` 운영 사이클 · `swimlane` 주체×단계 처리 흐름 · `dmatrix` 단계×점검 매트릭스 |
-| 비교·제도 | `compare` 기존→개편 · `quad` 2×2 · `alloc` 재원 배분 흐름 · `stairs` 계단 · `vtrack` 이중 트랙 V자 · `curve` 곡선 그래프 |
-| 결과 | `kpis` 성과 숫자판 · `stats` 숫자 상자 · `barcards` 전후 막대 카드 · `vbars` 전후 가로 막대 · `banner` 결과 띠 |
-| 정리 | `table` 표·●◐ 매트릭스 · `list` 이름표 목록 · `cards` 칸 카드 · `checks` 체크 항목 · `career` 경력 카드 · `image` 스크린샷 |
+| `SKILL.md` | 역할, 원칙, 작업 순서 (Claude가 처음 읽는 파일) |
+| `references/design.md` | 한 장 = 주장 하나, 정보 모양별 시각화, 그리드·위계, 알차게 채우는 순서, AI 티 목록, 실제 페이지 해부 |
+| `references/planning.md` | 받을 자료, 기획표·와이어프레임 양식, 경험·직무별 시작점(HR 외 마케팅·영업·PM·재무·운영) |
+| `references/components.md` | 도식 헬퍼 28종 필드, 높이 규칙, 직접 그리기(`raw`) |
+| `references/copy_rules.md` | 제목·배경·역할 쓰는 법, 빼야 할 표현 |
+| `references/job_sites.md` | 포트폴리오에 맞춰 이력서·채용 사이트 정리 |
+| `scripts/build.py` | deck.json → HTML (머리·격자·도식, 넘침·눌림 경고) |
+| `scripts/render.py` | HTML → PDF + 검수용 PNG |
+| `scripts/qa.py` | 페이지별 빈 곳·밀도 측정, 문제 구역 표시 |
+| `scripts/numcheck.py` | 포트폴리오와 이력서 숫자 대조 |
+| `docs/ref/` | 원본 24쪽 화면(가상 데이터), 목표 품질 |
 
-필드는 [`references/components.md`](references/components.md), 경험·직무별 고르는 법은 [`references/planning.md`](references/planning.md)에 있습니다.
-HR이 아닌 직무(마케팅, 영업, PM, 재무, 운영)에 맞는 조합도 정리해 두었습니다.
+## 써 보기
+Claude Code에서 이 저장소를 `~/.claude/skills/hr-portfolio-skill/`에 받아 두고:
 
-## 이렇게 씁니다
-Claude Code에서 이 저장소를 `~/.claude/skills/hr-portfolio-skill/`에 받아 두고 이렇게 말하면 됩니다.
-
-> 내 이력서랑 성과 자료로 HR 포트폴리오 만들어줘. 다 만들면 이력서 숫자랑도 맞춰줘.
-
-Claude가 필요한 자료를 묻고, 경험마다 페이지 기획표를 먼저 보여 준 뒤 `deck.json`을 써서 PDF를 뽑고 페이지를 하나씩 검수합니다.
+> 내 이력서랑 성과 자료로 포트폴리오 만들어줘. 다 만들면 이력서 숫자랑도 맞춰줘.
 
 직접 돌릴 때:
 ```bash
-python scripts/build.py examples/sample.json my.html     # 내용 -> HTML
-python scripts/render.py my.html my.pdf --png             # PDF + 검수용 PNG
-python scripts/numcheck.py my.html my_resume.txt          # 이력서와 숫자 대조
+python scripts/build.py examples/sample.json my.html
+python scripts/render.py my.html my.pdf --png
+python scripts/qa.py my.pdf --png qa/
+python scripts/numcheck.py my.html my_resume.txt
 ```
-필요한 것: Python 3.8+, Chrome 또는 Chromium (PNG 검수는 `pip install pymupdf`).
+필요한 것: Python 3.8+, Chrome 또는 Chromium, `pip install pymupdf`.
 
-`deck.json` 한 페이지는 이렇게 생겼습니다.
-```json
-{"chapter": "HR 운영", "meta": "B병원 · 2022.01 – 2023.03",
- "title": "조직 효율화를 통해 **인건비율 51%에서 42%로 개선**",
- "background": "사업 확장 후 인건비 부담 증가", "role": "조직 진단 기준 수립, 단계별 인력 조정",
- "rows": [
-   {"cols": [{"type": "barcards", "title": "무엇이 얼마나 줄었나", "items": [
-     {"title": "인건비율", "before": 51, "after": 42, "bl": "51%", "al": "42%", "delta": "−9%p"},
-     {"title": "팀 수", "before": 51, "after": 41, "bl": "51개", "al": "41개", "delta": "−10개 팀"}]}]},
-   {"cols": [{"type": "table", "title": "판단 기준", "head": ["기준", "내용"], "rows": [["유사성", "기능 중복도"], ["필수성", "인증 필수 기능"]]},
-             {"type": "list", "title": "단계별 실행", "rows": [["진단", "데이터 분석"], ["통합", "51개 팀을 41개로"]]}]}]}
+## qa.py 예시
 ```
+쪽  bottom   gap   ink  lcol  rcol  판단
+ 8      1%    12%   16%    1%    1%  ! 행 사이 뜸
+12     12%    12%   18%   12%   12%  ! 아래 빔, 행 사이 뜸
+16      1%     3%   18%    2%    1%  ok
+```
+기준은 실제 24쪽 포트폴리오로 맞췄습니다(23쪽 통과).
 
-## 만들면서 남긴 규칙
-- 제목은 성과나 핵심 업무, 배경은 문제만, 내 역할은 내가 한 일만
-- "연결", "고도화", "선순환", "시너지" 같은 말은 무엇을, 얼마나, 어떻게로 바꿔 쓰기
-- 숫자·기간은 포트폴리오, 이력서, 채용 사이트 세 곳에서 하나로 맞추기
-- 페이지 아래가 비면 문장을 늘리지 말고 도식으로 채우기, 사진은 자르지 않기
+## 참고한 것
+스킬 구조는 Anthropic 공개 스킬(frontend-design, canvas-design, pptx, skill-creator)의 방식을 따랐습니다. 역할과 판단 기준을 먼저 쓰고, 기획 → 검토 → 제작 → 자기 비평 순서로 일하며, 자세한 내용은 참고 파일로 나눴습니다.
 
 ---
 
-**English summary** — A Claude Code skill that rebuilds a real 24-page, consulting-style HR portfolio (A4 landscape, Korean) as 28 data-driven diagram types. Describe your experience in `deck.json` and the step counts, table rows, bar lengths, org charts and swimlanes are drawn from your data. Includes a resume number cross-checker and a copywriting guide.
+**English summary** — A Claude Code skill for designing consulting-grade A4 landscape career portfolios (Korean). It starts from content (one claim per page, evidence, what must be seen in 5 seconds), plans layouts with ASCII wireframes, builds pages with 28 optional diagram helpers or custom SVG, then measures each rendered page for empty bands and density before a visual self-critique. Includes a resume number cross-checker.
 
 ## License
 MIT

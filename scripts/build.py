@@ -58,6 +58,9 @@ def wrap(t, maxw, s):
     return lines
 
 
+SQUEEZED = []  # 칸이 좁아 글자가 많이 줄어든 곳(페이지마다 경고)
+
+
 class Svg:
     def __init__(s):
         s.o = []
@@ -84,8 +87,11 @@ class Svg:
 
     def text(s, x, y, t, sz=11, w=700, c=INK, a='start', maxw=None):
         if maxw:  # 한 줄에 안 들어가면 글자를 줄임
+            sz0 = sz
             while sz > 7.5 and tw(t, sz) > maxw:
                 sz -= 0.3
+            if sz < sz0 * 0.8 or tw(t, sz) > maxw * 1.05:
+                SQUEEZED.append(str(t)[:24])
         s.add('<text x="%.1f" y="%.1f" text-anchor="%s" font-size="%.1f" font-weight="%s" fill="%s">%s</text>' % (x, y, a, sz, w, c, esc(t)))
 
     def para(s, x, y, t, maxw, sz=10, w=600, c=BODY, a='start', lines=2, lh=1.38):
@@ -360,7 +366,7 @@ def d_process(s, x, y, w, h, d):
 
 
 def d_cards(s, x, y, w, h, d):
-    """칸 카드: items [{title, lines[], tag}], phase=true 면 머리가 파란 화살표"""
+    """칸 카드: items [{title, lines[], tag, foot [값, 이름]}], phase=true 면 머리가 파란 화살표. foot은 카드 아래 결과 숫자"""
     it = d['items']
     n = len(it)
     g = 12
@@ -379,7 +385,13 @@ def d_cards(s, x, y, w, h, d):
                 s.text(xx + cw - 12, y + 26, i['tag'], 9.2, 800, ACC, 'end')
             yy = y + 50
         ls = i.get('lines', [])
-        gap = min(30, max(6, (y + h - yy - 10) / max(len(ls), 1) - 14)) if not d.get('phase') else 6
+        bot = y + h - (54 if i.get('foot') else 0)
+        gap = min(48, max(6, (bot - yy - 10) / max(len(ls), 1) - 14)) if not d.get('phase') else 6
+        if i.get('foot'):
+            fv, fl = i['foot']
+            s.line(xx + 14, bot, xx + cw - 14, bot, '#d5dae2')
+            s.text(xx + 14, bot + 34, fv, 20, 800, ACC, maxw=cw * 0.5)
+            s.text(xx + cw - 14, bot + 32, fl, 9.6, 700, BODY, 'end', maxw=cw * 0.45)
         for l in ls:
             used = s.para(xx + 14, yy, '- ' + l, cw - 26, 10, 600, INK, lines=2)
             yy += used + gap
@@ -727,11 +739,11 @@ def d_system(s, x, y, w, h, d):
     rh0 = min(h * 0.44, 210)
     y, h = y + (h - (2 * rh0 + 70)) / 2, 2 * rh0 + 70
     aw = w * 0.24
-    s.rect(x, y + 10, aw - 16, h * 0.42, PALE, rx=10)
+    s.rect(x, y + 10, aw - 16, h - 10, PALE, rx=10)
     s.text(x + 14, y + 34, d['actor']['name'], 11, 800, ACC)
     for j, l in enumerate(d['actor'].get('lines', [])):
         s.text(x + 14, y + 56 + j * 18, '- ' + l, 9.6, 600, INK, maxw=aw - 40)
-    hy = y + h * 0.56
+    hy = y + h * 0.5 - 13
     s.rect(x + aw * 0.2, hy, aw * 0.6, 26, ACC)
     s.text(x + aw / 2, hy + 17, d.get('hub', '시스템'), 10.4, 800, '#fff', 'middle', maxw=aw * 0.6 - 10)
     mx0 = x + aw + 10
@@ -921,7 +933,7 @@ def d_agent(s, x, y, w, h, d):
     def col(items, cx, side):
         n = len(items)
         g = 12
-        rh = min(72, (h - g * (n - 1)) / n)
+        rh = (h - g * (n - 1)) / n
         tot = n * rh + (n - 1) * g
         y0 = y + (h - tot) / 2
         mids = []
@@ -941,8 +953,8 @@ def d_agent(s, x, y, w, h, d):
     s.line(bx, im[0], bx, im[-1], INK, 1)
     a = d['agent']
     mods = a.get('modules', [])
-    mh = min(70, (h * 0.8 - 50) / max(len(mods), 1) - 8)
-    ah = min(h, 52 + len(mods) * (mh + 8))
+    mh = min(76, (h - 52) / max(len(mods), 1) - 8)
+    ah = h
     ay = y + (h - ah) / 2
     s.arrow(bx, ay + ah / 2, ax - 2, ay + ah / 2, ACC, 1.6)
     s.rect(ax, ay, aw, ah, '#fff', ACC, 2, 10)
@@ -950,7 +962,7 @@ def d_agent(s, x, y, w, h, d):
     s.rect(ax, ay + 20, aw, 12, ACC)
     s.text(ax + aw / 2, ay + 21, a['name'], 11.5, 800, '#fff', 'middle', maxw=aw - 16)
     for k, (n1, n2) in enumerate(mods):
-        my = ay + 44 + k * (mh + 8)
+        my = ay + 32 + (ah - 32 - len(mods) * (mh + 8)) / 2 + k * (mh + 8)
         s.rect(ax + 14, my, aw - 28, mh, INK, rx=4)
         s.text(ax + 26, my + mh / 2 - 3, n1, 10.6, 800, A2, maxw=aw - 50)
         s.text(ax + 26, my + mh / 2 + 14, n2, 9.6, 600, '#fff', maxw=aw - 50)
@@ -959,6 +971,12 @@ def d_agent(s, x, y, w, h, d):
     s.line(ox, om[0], ox, om[-1], INK, 1)
     for m in om:
         s.arrow(ox, m, x + w - cw - 2, m, INK, 1)
+
+
+def d_raw(s, x, y, w, h, d):
+    """직접 그린 SVG: svg '<g>..</g>' (vw x vh 좌표계로 그림), vw, vh. 패널 칸에 비율 유지로 맞춤"""
+    s.add('<svg x="%.1f" y="%.1f" width="%.1f" height="%.1f" viewBox="0 0 %s %s" preserveAspectRatio="%s" overflow="visible">%s</svg>'
+          % (x, y, w, h, d.get('vw', 600), d.get('vh', 300), d.get('align', 'xMidYMin meet'), d['svg']))
 
 
 DRAW = {k[2:]: v for k, v in globals().items() if k.startswith('d_')}
@@ -1017,6 +1035,7 @@ NAT = {
     'dmatrix': lambda w, d: 48 + (30 if d.get('bar') else 0) + _n(d, 'rows') * 64,
     'curve': lambda w, d: 170,
     'vtrack': lambda w, d: 230,
+    'raw': lambda w, d: w * d.get('vh', 300) / float(d.get('vw', 600)),
     'agent': lambda w, d: max(_n(d, 'inputs'), _n(d, 'outputs'), len(d['agent'].get('modules', [])) + 2) * 58,
 }
 FLEX = {'image', 'alloc', 'swimlane', 'barcards', 'quad', 'stairs', 'hub', 'bsc', 'system', 'dmatrix', 'curve', 'vtrack', 'agent'}
@@ -1038,6 +1057,8 @@ def pnat(p, w):
 
 
 def body_svg(pg, no=0):
+    if pg.get('svg'):  # 본문 전체를 직접 그린 페이지(1044x570 좌표)
+        return '<svg viewBox="0 0 %d %d" style="width:100%%;height:auto;display:block">%s</svg>' % (W, H, pg['svg'])
     """행 높이 = 각 열의 기본 높이 중 최대. 남는 높이는 늘어날 수 있는 도식이 있는 행에 h 비율로 나눠 줌."""
     s = Svg()
     rows = pg['rows']
@@ -1079,6 +1100,7 @@ def body_svg(pg, no=0):
                     hs[i] += rem / len(tg)
             else:
                 rgap += rem / (len(plan) - 1)
+    del SQUEEZED[:]
     y = 0
     for (r, cinfo, _, _), rh in zip(plan, hs):
         x = 0
@@ -1094,6 +1116,8 @@ def body_svg(pg, no=0):
                 sy += ph + rg
             x += cw + cg
         y += rh + rgap
+    if SQUEEZED:
+        print('warn: page %d 칸이 좁아 글자가 눌림 %d곳: %s' % (no, len(SQUEEZED), ' / '.join(SQUEEZED[:4])), file=sys.stderr)
     return '<svg viewBox="0 0 %d %d" style="width:100%%;height:auto;display:block">%s</svg>' % (W, H, ''.join(s.o))
 
 
