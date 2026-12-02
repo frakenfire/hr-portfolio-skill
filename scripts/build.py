@@ -1226,10 +1226,43 @@ def page(pg, deck, no):
                html.escape(pg.get('background', '')), html.escape(pg.get('role', '')), page_body(pg, no), no))
 
 
+def variety(deck):
+    """같은 도표·같은 배치를 되풀이하는지 본다. 내용마다 모양이 다르면 페이지도 달라야 한다."""
+    sig, main = {}, []
+    for no, pg in enumerate(deck['pages'], 1):
+        if pg.get('kind', 'page') != 'page':
+            continue
+        if pg.get('svg'):
+            main.append((no, 'svg'))
+            continue
+        rows = [[p['type'] for c in r['cols'] for p in (c.get('stack') or [c])] for r in pg['rows']]
+        key = ' / '.join('+'.join(r) for r in rows)
+        sig.setdefault(key, []).append(no)
+        main.append((no, rows[0][0]))
+    out = []
+    for key, nos in sig.items():
+        if len(nos) > 1:
+            out.append('page %s 배치가 똑같음 (%s) -> 내용의 모양이 정말 같은지 보고, 아니면 형태를 바꾸세요' % (', '.join(map(str, nos)), key))
+    for (a, t1), (b, t2) in zip(main, main[1:]):
+        if t1 == t2 and t1 not in ('svg', 'raw'):
+            out.append('page %d·%d 큰 도식이 연달아 같음 (%s) -> 둘 중 하나를 다른 형태로' % (a, b, t1))
+    cnt = {}
+    for _, t in main:
+        cnt[t] = cnt.get(t, 0) + 1
+    for t, n in cnt.items():
+        if n >= 3 and n > len(main) / 3.0 and t not in ('svg', 'raw'):
+            out.append('큰 도식 %s가 %d쪽에서 반복 -> 같은 도표를 계속 쓰지 말고 내용 모양에 맞게 바꾸세요' % (t, n))
+    for w in out:
+        print('warn: deck ' + w, file=sys.stderr)
+    REPORT.extend((0, w) for w in out)
+
+
 def build(deck):
     head = open(os.path.join(HERE, '..', 'assets', 'head.html'), encoding='utf-8').read()
     head = head.replace('{TITLE}', html.escape('%s | HR Portfolio' % deck['name']))
-    return head + '\n'.join(page(p, deck, i + 1) for i, p in enumerate(deck['pages'])) + '\n</body></html>'
+    out = head + '\n'.join(page(p, deck, i + 1) for i, p in enumerate(deck['pages'])) + '\n</body></html>'
+    variety(deck)
+    return out
 
 
 if __name__ == '__main__':
