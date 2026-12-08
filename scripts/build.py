@@ -398,6 +398,19 @@ def d_cards(s, x, y, w, h, d):
             s.line(xx + 14, bot, xx + cw - 14, bot, '#d5dae2')
             s.text(xx + 14, bot + 34, fv, 20, 800, ACC, maxw=cw * 0.5)
             s.text(xx + cw - 14, bot + 32, fl, 9.6, 700, BODY, 'end', maxw=cw * 0.45)
+        if d.get('phase'):  # 단계 카드: 항목마다 상자, 칸 높이를 고르게 나눠 채움
+            yy = y + 40
+            bh = min(58, (y + h - yy - 6 * (len(ls) - 1)) / max(len(ls), 1))
+            for l in ls:
+                name, _, desc = l.partition(': ')
+                s.rect(xx, yy, cw, bh, TINT, '#e3e6ea')
+                if desc:
+                    s.text(xx + 12, yy + bh / 2 - 3, name, 10.6, 800, INK, maxw=cw - 20)
+                    s.text(xx + 12, yy + bh / 2 + 13, desc, 9.4, 600, BODY, maxw=cw - 20)
+                else:
+                    vcenter_lines(s, xx + cw / 2, yy + bh / 2, l, cw - 20, 10, 700, INK)
+                yy += bh + 6
+            continue
         for l in ls:
             used = s.para(xx + 14, yy, '- ' + l, cw - 26, 10, 600, INK, lines=2)
             yy += used + gap
@@ -1010,7 +1023,7 @@ NAT = {
     'cycle': lambda w, d: (34 if d.get('band') else 16) + 82 + (34 if d.get('result') else 0),
     'table': lambda w, d: 26 + _n(d, 'rows') * 29,
     'process': lambda w, d: 60,
-    'cards': lambda w, d: 56 + max(len(i.get('lines', [])) for i in d['items']) * 22,
+    'cards': lambda w, d: (40 + max(len(i.get('lines', [])) for i in d['items']) * 42) if d.get('phase') else 56 + max(len(i.get('lines', [])) for i in d['items']) * 22,
     'org': lambda w, d: 150 + max(len(c.get('items', [])) for c in d['children']) * 18,
     'swimlane': lambda w, d: 34 + _n(d, 'actors') * 44,
     'list': lambda w, d: _n(d, 'rows') * 32,
