@@ -521,7 +521,7 @@ def d_stats(s, x, y, w, h, d):
 
 
 def d_image(s, x, y, w, h, d):
-    """스크린샷·사진: src(없으면 빈 자리), caption"""
+    """스크린샷·사진: src(없으면 빈 자리), caption, ratio(가로/세로, 주면 그 비율로 높이를 잡음)"""
     ch = 18 if d.get('caption') else 0
     if d.get('src'):
         s.add('<image href="%s" x="%.1f" y="%.1f" width="%.1f" height="%.1f" preserveAspectRatio="xMidYMid meet"/>' % (html.escape(d['src']), x, y, w, h - ch))
@@ -1028,7 +1028,7 @@ NAT = {
     'swimlane': lambda w, d: 34 + _n(d, 'actors') * 44,
     'list': lambda w, d: _n(d, 'rows') * 32,
     'stats': lambda w, d: math.ceil(_n(d, 'items') / d.get('cols', 1)) * 80,
-    'image': lambda w, d: 130,
+    'image': lambda w, d: (w / float(d['ratio']) + (18 if d.get('caption') else 0)) if d.get('ratio') else 130,
     'alloc': lambda w, d: 250,
     'quad': lambda w, d: 220,
     'checks': lambda w, d: math.ceil(_n(d, 'items') / d.get('cols', 2)) * 54,
