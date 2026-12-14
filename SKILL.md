@@ -91,7 +91,7 @@ description: >-
 | `references/components.md` | 헬퍼 도식 필드, 높이 규칙, `raw` 쓰는 법 |
 | `references/copy_rules.md` | 제목·배경·역할 문구를 쓸 때 |
 | `references/job_sites.md` | 이력서·채용 사이트를 맞출 때 |
-| `docs/ref/p01~p24.png` | 실제 포트폴리오 화면(가상 데이터). 목표 품질 |
+| `docs/ref/p01~p26.png` | 실제 포트폴리오 화면(가상 데이터). 목표 품질 |
 | `examples/resume_sample.md` → `examples/sample.json` | 입력(이력서·자소서)과 그걸 구체화한 결과 예시 |
 
 ## 함정

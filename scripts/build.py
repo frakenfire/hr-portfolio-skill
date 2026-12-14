@@ -1232,7 +1232,7 @@ def page(pg, deck, no):
     i = chs.index(pg['chapter'])
     num = '<b>%02d</b>' % i if i else ''
     return ('<section class="page"><div class="v6-tabs">%s</div><div class="v6-ch">%s<span>%s</span><em>%s</em></div>'
-            '<h1 class="v6-t">%s</h1><div class="v6-lead"><span><b>배경</b>%s</span><span><b>내 역할</b>%s</span></div>'
+            '<h1 class="v6-t">%s</h1><div class="v6-lead"><span><b>배경</b>%s</span><span><b>역할</b>%s</span></div>'
             '<div class="v8-body" style="grid-template-columns:1fr"><div class="v8-col">%s</div></div>'
             '<div class="v6-ft"><span></span><span class="no">%d</span></div></section>'
             % (tabs, num, html.escape(pg['chapter']), html.escape(pg.get('meta', '')).replace(' · ', '&nbsp;·&nbsp;'), rich(pg['title']),

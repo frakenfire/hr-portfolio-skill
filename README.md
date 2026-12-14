@@ -2,12 +2,12 @@
 
 **이력서와 자기소개서를 주면, 컨설팅 덱 수준의 포트폴리오로 구체화해 주는 Claude Code 스킬입니다.**
 
-이직 준비하면서 Claude와 함께 24쪽 HR 포트폴리오를 만들었고, 그 과정을 그대로 스킬로 옮겼습니다.
+이직 준비하면서 Claude와 함께 26쪽 HR 포트폴리오를 만들었고, 그 과정을 그대로 스킬로 옮겼습니다.
 이력서 문장을 옮겨 적는 템플릿이 아닙니다. 경험마다 무엇이 문제였고 무엇을 판단해 어떻게 바꿨는지 구체화하고, 내용의 모양에 맞는 도식을 매번 새로 고릅니다. 그리고 실제 포트폴리오 수준이 나올 때까지 스스로 재고 고칩니다.
 
 ![미리보기](docs/preview.png)
 
-> 화면의 인물·회사·숫자는 모두 가상입니다. 입력 예시 [`examples/resume_sample.md`](examples/resume_sample.md) → 결과 [`examples/sample.pdf`](examples/sample.pdf) · 원본 디자인 24쪽 [`docs/ref/`](docs/ref)
+> 화면의 인물·회사·숫자는 모두 가상입니다. 입력 예시 [`examples/resume_sample.md`](examples/resume_sample.md) → 결과 [`examples/sample.pdf`](examples/sample.pdf) · 원본 디자인 26쪽 [`docs/ref/`](docs/ref)
 
 ## 어떻게 일하나
 1. **이력서를 구체화**:
@@ -43,7 +43,7 @@
 | `scripts/render.py` | HTML → PDF + 검수용 PNG |
 | `scripts/qa.py` | 렌더한 페이지의 빈 곳·밀도 측정, 문제 구역 표시 |
 | `scripts/numcheck.py` | 포트폴리오와 이력서 숫자 대조 |
-| `docs/ref/` | 원본 24쪽 화면(가상 데이터), 목표 품질 |
+| `docs/ref/` | 원본 26쪽 화면(가상 데이터), 목표 품질 |
 
 ## 써 보기
 Claude Code에서 이 저장소를 `~/.claude/skills/hr-portfolio-skill/`에 받아 두고 이력서·자기소개서 파일을 함께 주면서:
